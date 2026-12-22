@@ -1,0 +1,8 @@
+:root { color-scheme: light dark; }
+body { margin: 0; font: 1rem/1.65 system-ui, sans-serif; background: light-dark(#fff, #1f1f21); color: light-dark(#292a2e, #cecfd2); }
+main { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+h1 { font-size: 2rem; line-height: 1.2; letter-spacing: -0.02em; }
+h2 { margin-top: 2.5rem; font-size: 1.25rem; }
+li { margin: 0.4rem 0; }
+a { color: light-dark(#1868db, #669df1); }
+code { padding: 0.1rem 0.35rem; border-radius: 4px; background: light-dark(#f0f1f2, #303134); overflow-wrap: anywhere; }

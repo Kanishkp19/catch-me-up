@@ -13,6 +13,7 @@ from app.ai.client import AiBusy
 from app.auth import Caller, get_caller
 from app.changes.briefing import build_briefing
 from app.db import create_tables, get_pool
+from app.public_pages import router as pages_router
 from app.routes import router
 from app.rovo import router as rovo_router
 from app.teach.course import build_course
@@ -36,6 +37,7 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Catch Me Up", docs_url=None, redoc_url=None, openapi_url=None, lifespan=_lifespan)
 app.include_router(router)
 app.include_router(rovo_router)
+app.include_router(pages_router)
 
 
 @app.exception_handler(jobs.TooManyRequests)

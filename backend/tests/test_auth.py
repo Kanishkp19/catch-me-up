@@ -80,3 +80,11 @@ def test_should_let_rovo_in_with_a_site_but_not_without(client):
     assert rovo({"cloudId": "site-1"}) == 200
     assert rovo({}) == 401
     assert client.post("/rovo/teach", json={}).status_code == 401
+
+
+def test_public_pages_need_no_token(client):
+    for path in ("/guide", "/privacy"):
+        response = client.get(path)
+        assert response.status_code == 200
+        assert response.headers["content-type"].startswith("text/html")
+        assert "<h1>Catch Me Up" in response.text

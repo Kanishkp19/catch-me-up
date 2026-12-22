@@ -1,6 +1,7 @@
 """Turns a codebase into a short course, one lesson for each area."""
 import hashlib
 import json
+from collections.abc import Iterable
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict
@@ -18,6 +19,8 @@ SYMBOLS_PER_FILE = 14
 QUOTED_FILES = 3
 QUOTED_CHARS = 2600
 LISTED_FILES = 40
+OVERVIEW_FILES = 6
+OVERVIEW_SYMBOLS = 6
 
 
 class _Strict(BaseModel):
@@ -55,7 +58,8 @@ _LESSON_SHAPE = """
 Write 3 or 4 sections of 70 to 130 words each. Name real files and functions from the material.
 In "files", list only paths copied exactly from the material.
 Give 2 to 4 key terms, one small thing to try, and 2 quiz questions,
-each with one correct answer and 2 wrong answers of similar length. "try_it" must be safe and use only what the material shows."""
+each with one correct answer and 2 wrong answers of similar length. "try_it" must be safe and use only what the material shows.
+Mention a feature only if the material shows it. Do not guess what a file does from its name."""
 
 
 def build_course(params: dict[str, Any], report: Report) -> dict[str, Any]:
@@ -134,7 +138,7 @@ def _overview_prompt(project: Project, areas: list[Area]) -> str:
             {
                 "project": project.repo.name,
                 "parts_in_learning_order": [
-                    {"name": a.name, "file_count": len(a.files), "main_files": list(a.files[:5])} for a in areas
+                    {"name": a.name, "file_count": len(a.files), "main_files": _contents(project, a.files[:OVERVIEW_FILES])} for a in areas
                 ],
                 "most_used_files": [p for p, _ in users.most_common(8) if p in project.imports],
                 "readme": _readme(project),
@@ -143,6 +147,10 @@ def _overview_prompt(project: Project, areas: list[Area]) -> str:
         )
         + "\n</material>"
     )
+
+
+def _contents(project: Project, paths: Iterable[str]) -> dict[str, list[str]]:
+    return {path: [s.name for s in project.symbols[path][:OVERVIEW_SYMBOLS]] for path in paths}
 
 
 def _area_prompt(project: Project, area: Area) -> str:

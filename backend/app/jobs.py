@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 3
 DAILY_REQUESTS = 25
 # Raise this when explanations improve, so that new requests do not reuse older answers.
-RESULTS_VERSION = 4
+RESULTS_VERSION = 5
 # A job that has not reported for this long was cut off by a restart.
 ABANDONED_AFTER = "5 minutes"
 CHECK_SECONDS = 300

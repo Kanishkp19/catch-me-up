@@ -73,6 +73,10 @@ def test_should_repair_escaped_line_breaks():
     assert _tidy({"a": ["`one`\\ntwo"]}) == {"a": ["one\ntwo"]}
 
 
+def test_should_remove_bold_marks_but_keep_code():
+    assert _tidy("**connect** opens it, f(**a, **b)") == "connect opens it, f(**a, **b)"
+
+
 @pytest.mark.parametrize("model", [Lesson, Explanations, TaskGuide])
 def test_should_make_every_ai_field_required(model):
     schema = model.model_json_schema()

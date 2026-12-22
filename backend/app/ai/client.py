@@ -2,6 +2,7 @@
 import hashlib
 import json
 import logging
+import re
 import time
 from typing import TypeVar
 
@@ -28,6 +29,9 @@ QUICK_MODELS = MODELS[:2]
 LONGEST_WAIT_SECONDS = 75
 MAX_ROUNDS = 4
 DEFAULT_WAIT_SECONDS = 20.0
+
+# Paired stars around words, but not code such as **options.
+_BOLD = re.compile(r"\*\*(\S(?:[^*\n]*\S)?)\*\*(?!\w)")
 
 Answer = TypeVar("Answer", bound=BaseModel)
 
@@ -84,7 +88,7 @@ def _ask_models(system: str, prompt: str, answer_type: type[Answer], patient: bo
 def _tidy(value: object) -> object:
     """Fix line breaks written as two characters, and drop Markdown code marks."""
     if isinstance(value, str):
-        return value.replace("\\n", "\n").replace("`", "")
+        return _BOLD.sub(r"\1", value.replace("\\n", "\n").replace("`", ""))
     if isinstance(value, list):
         return [_tidy(item) for item in value]
     if isinstance(value, dict):

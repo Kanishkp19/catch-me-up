@@ -5,6 +5,8 @@ import { useState, type FormEvent } from 'react';
 import { ApiError, startBriefing, startCourse } from '@/lib/api';
 import { TONES } from '@/lib/tones';
 
+import { Icon } from './Icon';
+
 type Mode = 'course' | 'briefing';
 
 const DEFAULT_DAYS_AWAY = 14;
@@ -51,12 +53,12 @@ export function StartForm({ onStarted }: { onStarted: (id: string) => void }) {
   }
 
   return (
-    <form className="card form" onSubmit={submit}>
-      <div className="modes" role="radiogroup" aria-label="What do you need?">
-        <ModeButton active={mode === 'course'} onClick={() => setMode('course')} title="I'm new here" text="Teach me this codebase, step by step." />
-        <ModeButton active={mode === 'briefing'} onClick={() => setMode('briefing')} title="I was away" text="Explain what changed while I was gone." />
+    <form className="stack" onSubmit={submit}>
+      <div className="pair" role="radiogroup" aria-label="What do you need?">
+        <ModeButton active={mode === 'course'} onClick={() => setMode('course')} icon="course" title="I'm new here" text="Learn a codebase through short lessons and quizzes." />
+        <ModeButton active={mode === 'briefing'} onClick={() => setMode('briefing')} icon="briefing" title="I was away" text="See what changed while you were gone, and why." />
       </div>
-      <label>
+      <label className="field">
         Public GitHub project
         <input name="repoUrl" type="url" required placeholder="https://github.com/owner/project" />
       </label>
@@ -74,19 +76,24 @@ export function StartForm({ onStarted }: { onStarted: (id: string) => void }) {
           <input name="customTone" required maxLength={200} aria-label="Describe the tone" placeholder="For example: like a patient cricket coach" />
         )}
       </fieldset>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="primary" disabled={busy}>
-        {busy ? 'Starting…' : mode === 'course' ? 'Teach me' : 'Catch me up'}
-      </button>
+      {error && <p className="message bad" role="alert">{error}</p>}
+      <div>
+        <button className="button primary" disabled={busy}>
+          {busy ? 'Starting…' : mode === 'course' ? 'Create my course' : 'Create my catch-up'}
+        </button>
+      </div>
     </form>
   );
 }
 
-function ModeButton(props: { active: boolean; onClick: () => void; title: string; text: string }) {
+function ModeButton(props: { active: boolean; onClick: () => void; icon: 'course' | 'briefing'; title: string; text: string }) {
   return (
-    <button type="button" role="radio" aria-checked={props.active} className="mode" onClick={props.onClick}>
-      <strong>{props.title}</strong>
-      <span>{props.text}</span>
+    <button type="button" role="radio" aria-checked={props.active} className="choice" onClick={props.onClick}>
+      <Icon name={props.icon} />
+      <span>
+        <strong>{props.title}</strong>
+        <small>{props.text}</small>
+      </span>
     </button>
   );
 }
@@ -94,21 +101,21 @@ function ModeButton(props: { active: boolean; onClick: () => void; title: string
 function AwayFields() {
   return (
     <>
-      <div className="row">
-        <label>
+      <div className="pair">
+        <label className="field">
           First day away
           <input name="since" type="date" required defaultValue={dayString(DEFAULT_DAYS_AWAY)} />
         </label>
-        <label>
+        <label className="field">
           Last day away
           <input name="until" type="date" required defaultValue={dayString(0)} />
         </label>
       </div>
-      <label>
+      <label className="field">
         Files or folders you work on <small>Optional. Separate with commas.</small>
         <input name="focus" placeholder="src/payments, src/cart.py" />
       </label>
-      <label>
+      <label className="field">
         Your name in Git <small>Optional. Finds the files you worked on before you left.</small>
         <input name="author" maxLength={200} />
       </label>

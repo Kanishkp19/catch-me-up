@@ -1,4 +1,5 @@
 """Turns a codebase into a short course, one lesson for each area."""
+import hashlib
 import json
 from typing import Any
 
@@ -36,8 +37,8 @@ class Term(_Strict):
 
 class Question(_Strict):
     question: str
-    options: list[str]
-    correct_option: int
+    correct_answer: str
+    wrong_answers: list[str]
     explanation: str
 
 
@@ -53,8 +54,8 @@ class Lesson(_Strict):
 _LESSON_SHAPE = """
 Write 3 or 4 sections of 70 to 130 words each. Name real files and functions from the material.
 In "files", list only paths copied exactly from the material.
-Give 2 to 4 key terms, one small thing to try, and 2 quiz questions with 3 options each.
-"correct_option" counts from 0. "try_it" must be safe and use only what the material shows."""
+Give 2 to 4 key terms, one small thing to try, and 2 quiz questions,
+each with one correct answer and 2 wrong answers of similar length. "try_it" must be safe and use only what the material shows."""
 
 
 def build_course(params: dict[str, Any], report: Report) -> dict[str, Any]:
@@ -99,10 +100,24 @@ def _finish_lesson(lesson: Lesson, area: Area | None, project: Project) -> dict[
         section["files"] = [
             {"path": path, "url": project.link(path)} for path in dict.fromkeys(section["files"]) if path in project.imports
         ]
-    data["quiz"] = [q for q in data["quiz"] if 0 <= q["correct_option"] < len(q["options"])]
+    data["quiz"] = [_finish_question(q) for q in lesson.quiz if q.wrong_answers and q.correct_answer not in q.wrong_answers]
     data["area"] = area.name if area else None
     data["allFiles"] = [{"path": p, "url": project.link(p)} for p in area.files] if area else []
     return data
+
+
+def _finish_question(question: Question) -> dict[str, Any]:
+    """Mix the answers in a fixed order. The AI writes the right answer out, because it can miscount positions."""
+    options = sorted(
+        {question.correct_answer, *question.wrong_answers},
+        key=lambda text: hashlib.sha256(f"{question.question}{text}".encode()).digest(),
+    )
+    return {
+        "question": question.question,
+        "options": options,
+        "correct_option": options.index(question.correct_answer),
+        "explanation": question.explanation,
+    }
 
 
 def _readme(project: Project) -> str:

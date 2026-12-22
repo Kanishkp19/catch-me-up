@@ -1,5 +1,6 @@
 """Explains what changed while someone was away."""
 import json
+import re
 from collections import Counter
 from collections.abc import Iterable
 from datetime import datetime, timedelta
@@ -9,21 +10,23 @@ from pydantic import BaseModel, ConfigDict
 
 from app.ai.client import ask
 from app.ai.voice import teacher
+from app.changes.evidence import add_descriptions, important_files, read_diff
 from app.changes.groups import Group, group_changes, rank_groups
 from app.changes.history import Change, read_history
 from app.changes.noise import find_noise
-from app.ingest.git import RepoError, parse_repo_url, run_git
+from app.ingest.git import RepoError, parse_repo_url
 from app.ingest.project import Project, download, read_project
 from app.jobs import Report
 
 EXPLAINED_GROUPS = 12
-GROUPS_PER_REQUEST = 4
+GROUPS_PER_REQUEST = 3
 LISTED_GROUPS = 200
-DIFF_CHARS = 1500
-BODY_CHARS = 700
+BODY_CHARS = 900
 FILES_SHOWN = 12
 RECENT_WORK = timedelta(days=180)
-NO_REASON = "No reason was recorded."
+EXPLAIN_ATTEMPTS = 2
+NOT_WRITTEN = "I could not explain this one. Please open the source below."
+NO_REASON = "The authors did not write a reason that I could find."
 
 
 class _Strict(BaseModel):
@@ -51,11 +54,11 @@ class Story(_Strict):
 
 
 _CHANGE_SHAPE = """
-Explain every change in the material, using its exact id.
-- headline: at most 12 words.
-- what_changed: 60 to 110 words, for someone who has not seen it.
+Explain every change in the material, using its exact id in the id field. Never mention ids in the text.
+- headline: at most 12 words, about the main point. The title usually names it; a file that happens to come first may not.
+- what_changed: 60 to 110 words, for someone who has not seen it. Cover the whole change, not one file. The diff can be cut short, so do not guess at what is missing.
 - before_and_after: one or two sentences: how it worked before, and how it works now.
-- why_quote: copy, word for word, the sentence from "message" that gives the reason. Use null if there is none.
+- why_quote: copy, word for word, the sentence from "message" that gives the reason or the problem being solved. A title, a checklist or a note about how the change was made is not a reason. Use null if there is none.
 - what_it_means_for_you: how it affects the reader's daily work, based on "why_it_ranked".
 - what_to_do: one practical step, or "Nothing to do." when none is needed."""
 
@@ -82,6 +85,7 @@ def build_briefing(params: dict[str, Any], report: Report) -> dict[str, Any]:
         briefing = _summary(project, history.changes, noise, groups, focus)
         system = teacher(params["tone"]) + _CHANGE_SHAPE
         top = groups[:EXPLAINED_GROUPS]
+        add_descriptions(repo, top, since, until)
         for start in range(0, len(top), GROUPS_PER_REQUEST):
             report(f"Explaining changes {start + 1} to {min(start + GROUPS_PER_REQUEST, len(top))} of {len(top)}", briefing)
             briefing["changes"] += _explain(system, project, top[start : start + GROUPS_PER_REQUEST])
@@ -133,35 +137,27 @@ def _summary(
 
 
 def _explain(system: str, project: Project, groups: list[Group]) -> list[dict[str, Any]]:
-    by_id = {_id(group): group for group in groups}
-    material = json.dumps([_describe(project, group) for group in groups], indent=0)
-    answer = ask(system, f"<material>\n{material}\n</material>", Explanations)
-    written = {item.id: item for item in answer.changes if item.id in by_id}
-    return [_card(project, group, written.get(key)) for key, group in by_id.items()]
+    # Models copy short numbers reliably, but sometimes garble commit IDs.
+    waiting = {str(number): _describe(project, group) for number, group in enumerate(groups, 1)}
+    written: dict[str, Explanation] = {}
+    for _ in range(EXPLAIN_ATTEMPTS):
+        material = json.dumps([{"id": key} | waiting[key] for key in waiting if key not in written], indent=0)
+        answer = ask(system, f"<material>\n{material}\n</material>", Explanations)
+        written |= {item.id: item for item in answer.changes if item.id in waiting}
+        if len(written) == len(waiting):
+            break
+    return [_card(project, group, written.get(key)) for key, group in zip(waiting, groups)]
 
 
 def _describe(project: Project, group: Group) -> dict[str, Any]:
     return {
-        "id": _id(group),
         "titles": [c.title for c in group.changes][:5],
         "message": _messages(group)[:BODY_CHARS],
-        "files": sorted(group.files)[:FILES_SHOWN],
+        "files": important_files(group.files, project.users)[:FILES_SHOWN],
         "file_count": len(group.files),
         "why_it_ranked": group.reasons or ["general change"],
-        "diff": _diff(project, group),
+        "diff": read_diff(project.folder, group, project.users),
     }
-
-
-def _diff(project: Project, group: Group) -> str:
-    """Show the code of the biggest-impact change. Old contents are fetched only now."""
-    sha = group.changes[-1].sha
-    paths = sorted(group.changes[-1].files, key=lambda p: -project.users[p])[:3]
-    try:
-        return run_git(
-            project.folder, "show", "--first-parent", "-m", "--format=", "--unified=1", sha, "--", *paths
-        )[:DIFF_CHARS]
-    except RepoError:
-        return "(code not available)"
 
 
 def _card(project: Project, group: Group, written: Explanation | None) -> dict[str, Any]:
@@ -170,7 +166,7 @@ def _card(project: Project, group: Group, written: Explanation | None) -> dict[s
     return {
         "id": _id(group),
         "headline": written.headline if written else first.title,
-        "whatChanged": written.what_changed if written else first.body or first.title,
+        "whatChanged": written.what_changed if written else NOT_WRITTEN,
         "beforeAndAfter": written.before_and_after if written else "",
         "why": quote or NO_REASON,
         "meansForYou": written.what_it_means_for_you if written else "",
@@ -181,7 +177,7 @@ def _card(project: Project, group: Group, written: Explanation | None) -> dict[s
             {"title": c.title, "author": c.author, "date": c.date.date().isoformat(), "url": _url(project, c)}
             for c in group.changes
         ],
-        "files": [{"path": p, "url": project.link(p)} for p in sorted(group.files) if p in project.imports][:FILES_SHOWN],
+        "files": [{"path": p, "url": project.link(p)} for p in important_files(group.files, project.users) if p in project.imports][:FILES_SHOWN],
         "fileCount": len(group.files),
     }
 
@@ -191,11 +187,13 @@ def _checked_quote(quote: str | None, group: Group) -> str | None:
     if not quote:
         return None
     wanted = _plain(quote)
-    return quote.strip() if wanted and wanted in _plain(_messages(group)) else None
+    if not wanted or any(wanted in _plain(c.title) for c in group.changes):
+        return None  # repeating the title is not a reason
+    return quote.strip() if wanted in _plain(_messages(group)) else None
 
 
 def _plain(text: str) -> str:
-    return " ".join(text.lower().split())
+    return " ".join(re.sub(r"[`*_]", "", text).lower().split())
 
 
 def _messages(group: Group) -> str:

@@ -31,8 +31,11 @@ export function AskBox({ jobId }: { jobId: string }) {
   }
 
   return (
-    <section className="card">
-      <h2>Still confused? Ask me</h2>
+    <section className="card stack">
+      <div className="part">
+        <h2>Ask a question</h2>
+        <p className="quiet">Answers come only from the material above. If it is not there, I will say so.</p>
+      </div>
       {asked.map((item) => (
         <div key={item.question} className="answer">
           <strong>{item.question}</strong>
@@ -40,10 +43,10 @@ export function AskBox({ jobId }: { jobId: string }) {
         </div>
       ))}
       <form className="ask" onSubmit={submit}>
-        <input name="question" required minLength={3} maxLength={500} aria-label="Your question" placeholder="What does this part do in simple words?" />
-        <button className="primary" disabled={busy}>{busy ? 'Thinking…' : 'Ask'}</button>
+        <input name="question" required minLength={3} maxLength={500} aria-label="Your question" placeholder="For example: what does this part do?" />
+        <button className="button primary" disabled={busy}>{busy ? 'Thinking…' : 'Ask'}</button>
       </form>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="message bad" role="alert">{error}</p>}
     </section>
   );
 }

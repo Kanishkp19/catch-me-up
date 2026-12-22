@@ -43,15 +43,18 @@ def test_should_split_one_big_flat_folder():
 
 
 def test_should_drop_files_and_quiz_answers_the_ai_made_up():
-    question = {"question": "q", "options": ["a", "b"], "explanation": "e"}
+    question = {"question": "q", "correct_answer": "right", "explanation": "e"}
     lesson = Lesson(
         title="t", opening="o", key_terms=[], try_it="",
         sections=[{"heading": "h", "body": "b", "files": ["real.py", "invented.py"]}],
-        quiz=[question | {"correct_option": 1}, question | {"correct_option": 7}],
+        quiz=[question | {"wrong_answers": ["b", "c"]}, question | {"wrong_answers": ["right", "b"]}],
     )
     result = _finish_lesson(lesson, Area("x", ("real.py",)), project({"real.py": []}))
     assert [f["path"] for f in result["sections"][0]["files"]] == ["real.py"]
     assert len(result["quiz"]) == 1
+    quiz = result["quiz"][0]
+    assert quiz["options"][quiz["correct_option"]] == "right"
+    assert sorted(quiz["options"]) == ["b", "c", "right"]
 
 
 def test_should_keep_only_reasons_that_were_really_written():
@@ -86,3 +89,8 @@ def test_should_find_the_files_a_task_is_about():
 def test_should_offer_central_files_when_nothing_matches():
     shop = project({"shop/a.py": ["shop/b.py"], "shop/b.py": []})
     assert likely_files(shop, "zzzz") == ["shop/b.py"]
+
+
+def test_should_not_accept_the_title_as_the_reason():
+    change = Change("s1", datetime(2026, 12, 1, tzinfo=UTC), "Asha", "Fix `retry` limit (#4)", "", (), 1, 4, frozenset())
+    assert _checked_quote("Fix retry limit", Group([change])) is None

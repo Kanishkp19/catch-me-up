@@ -100,7 +100,7 @@ def rank_groups(
         group.score = sum(points for points, _ in signals)
         group.reasons = [reason for _, reason in signals]
         if all(is_minor(change) for change in group.changes):
-            group.score //= MINOR_DIVISOR
+            group.score = group.score // MINOR_DIVISOR - 1  # below any real change with no signals
             group.reasons.append("looks like minor upkeep")
     return sorted(groups, key=lambda g: (g.score, g.changes[-1].date), reverse=True)
 

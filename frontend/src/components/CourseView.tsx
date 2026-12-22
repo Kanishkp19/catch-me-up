@@ -6,6 +6,7 @@ import { finishLesson } from '@/lib/api';
 import type { Course, Lesson } from '@/lib/types';
 
 import { ExternalLink } from './ExternalLink';
+import { Icon } from './Icon';
 import { Quiz } from './Quiz';
 
 interface Props {
@@ -36,45 +37,55 @@ export function CourseView({ jobId, course, done: savedDone }: Props) {
     }
   }
 
+  const { coverage } = course;
   return (
-    <>
-      <p className="muted">
-        Read {course.coverage.filesRead} files and {course.coverage.functionsAndClasses} functions and classes. Every one of the{' '}
-        {course.coverage.filesInLessons} main code files belongs to a lesson.
-      </p>
-      <progress max={total} value={done.length} aria-label="Lessons finished" />
-      <div className="course">
-        <nav aria-label="Lessons">
-          <ol>
-            {course.lessons.map((item, index) => (
-              <li key={item.title}>
-                <button aria-current={index === open} onClick={() => setOpen(index)}>
-                  {done.includes(index) ? '✓ ' : ''}
-                  {item.title}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        {lesson && (
-          <article className="card" key={open}>
-            <LessonBody lesson={lesson} />
-            {saveFailed && <p className="error" role="alert">Your progress could not be saved.</p>}
-            <button className="primary" onClick={finish}>
-              {done.includes(open) ? 'Next lesson' : 'I understand this. Next!'}
+    <div className="course">
+      <nav className="outline" aria-label="Lessons">
+        <div className="part">
+          <h3>{done.length} of {total} lessons finished</h3>
+          <progress max={total} value={done.length} aria-label="Lessons finished" />
+        </div>
+        <ol>
+          {course.lessons.map((item, index) => (
+            <li key={item.title}>
+              <button aria-current={index === open} onClick={() => setOpen(index)}>
+                <span className={done.includes(index) ? 'step done' : 'step'}>
+                  {done.includes(index) ? <Icon name="check" /> : index + 1}
+                </span>
+                {item.title}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p className="quiet">
+          Based on {coverage.filesRead.toLocaleString()} files and {coverage.functionsAndClasses.toLocaleString()} functions
+          and classes. All {coverage.filesInLessons} main code files belong to a lesson.
+        </p>
+      </nav>
+      {lesson && (
+        <article className="card lesson" key={open}>
+          <LessonBody lesson={lesson} place={`Lesson ${open + 1} of ${total}`} />
+          {saveFailed && <p className="message bad" role="alert">Your progress could not be saved.</p>}
+          <div className="actions">
+            <button className="button" disabled={open === 0} onClick={() => setOpen(open - 1)}>Previous</button>
+            <button className="button primary" onClick={finish}>
+              {open + 1 < course.lessons.length ? 'Finish and continue' : 'Finish lesson'}
             </button>
-          </article>
-        )}
-      </div>
-    </>
+          </div>
+        </article>
+      )}
+    </div>
   );
 }
 
-function LessonBody({ lesson }: { lesson: Lesson }) {
+function LessonBody({ lesson, place }: { lesson: Lesson; place: string }) {
   return (
     <>
-      <h2>{lesson.title}</h2>
-      <p className="lead">{lesson.opening}</p>
+      <header className="part">
+        <small>{place}</small>
+        <h2>{lesson.title}</h2>
+        <p className="lead">{lesson.opening}</p>
+      </header>
       {lesson.sections.map((section) => (
         <section key={section.heading}>
           <h3>{section.heading}</h3>
@@ -85,7 +96,7 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
       {lesson.key_terms.length > 0 && (
         <section>
           <h3>Words to know</h3>
-          <dl>
+          <dl className="facts">
             {lesson.key_terms.map((item) => (
               <div key={item.term}>
                 <dt>{item.term}</dt>
@@ -95,8 +106,8 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
           </dl>
         </section>
       )}
-      <section className="try">
-        <h3>Try it</h3>
+      <section className="callout">
+        <h3>Try it yourself</h3>
         <p>{lesson.try_it}</p>
       </section>
       <Quiz questions={lesson.quiz} />
@@ -112,6 +123,7 @@ function LessonBody({ lesson }: { lesson: Lesson }) {
 
 /** Lists links to files on GitHub. @returns The list. */
 export function FileList({ files }: { files: { path: string; url: string }[] }) {
+  if (files.length === 0) return null;
   return (
     <ul className="files">
       {files.map((file) => (

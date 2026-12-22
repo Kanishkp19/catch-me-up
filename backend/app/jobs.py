@@ -17,6 +17,8 @@ logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 3
 DAILY_REQUESTS = 25
+# Raise this when explanations improve, so that new requests do not reuse older answers.
+RESULTS_VERSION = 3
 # A job that has not reported for this long was cut off by a restart.
 ABANDONED_AFTER = "5 minutes"
 CHECK_SECONDS = 300
@@ -38,7 +40,7 @@ class TooManyRequests(Exception):
 
 def submit(caller: Caller, kind: str, params: dict[str, Any]) -> str:
     """Queue work, or reuse the same work done earlier. Returns the job ID."""
-    key = hashlib.sha256(json.dumps([kind, params], sort_keys=True).encode()).hexdigest()
+    key = hashlib.sha256(json.dumps([RESULTS_VERSION, kind, params], sort_keys=True).encode()).hexdigest()
     with get_pool().connection() as connection:
         today = connection.execute(
             """SELECT count(*) AS n FROM requests

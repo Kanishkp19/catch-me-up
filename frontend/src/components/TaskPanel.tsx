@@ -38,24 +38,26 @@ export function TaskPanel({ issueKey, recent, onStarted }: Props) {
   }
 
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="stack" onSubmit={submit}>
       <p>New to this code? I will explain what {issueKey} asks for and where to begin.</p>
       {earlier && (
-        <button type="button" className="back" onClick={() => onStarted(earlier.id)}>Open your earlier guide →</button>
+        <button type="button" className="button" onClick={() => onStarted(earlier.id)}>Open your earlier guide</button>
       )}
-      <label>
+      <label className="field">
         Public GitHub project
         <input name="repoUrl" type="url" required defaultValue={recent[0]?.params.repoUrl} placeholder="https://github.com/owner/project" />
       </label>
-      <label>
+      <label className="field">
         How should I explain it?
         <select name="tone" defaultValue={lastTone ?? 'friendly'}>
           {TONES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
       </label>
-      {error && <p className="error" role="alert">{error}</p>}
-      <button className="primary" disabled={busy}>{busy ? 'Starting…' : 'Explain this task'}</button>
-      <p className="muted">This task&apos;s title and description, and code from the project, are sent to an AI service, Groq. AI can make mistakes.</p>
+      {error && <p className="message bad" role="alert">{error}</p>}
+      <div>
+        <button className="button primary" disabled={busy}>{busy ? 'Starting…' : 'Explain this task'}</button>
+      </div>
+      <p className="quiet">This task&apos;s title and description, and code from the project, are sent to an AI service, Groq. AI can make mistakes.</p>
     </form>
   );
 }

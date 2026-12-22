@@ -9,6 +9,8 @@ const TASK_PANEL = 'catch-me-up-task';
 export async function openTaskKey(): Promise<string | null> {
   if (process.env.NEXT_PUBLIC_LOCAL_API) return null;
   const { view } = await import('@forge/bridge');
+  // Lets the app use Jira's own colours, in light and dark mode.
+  await view.theme.enable();
   const context = await view.getContext();
   if (context.moduleKey !== TASK_PANEL) return null;
   return (context.extension as { issue?: { key?: string } }).issue?.key ?? null;

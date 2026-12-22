@@ -55,6 +55,7 @@ class Story(_Strict):
 
 _CHANGE_SHAPE = """
 Explain every change in the material, using its exact id in the id field. Never mention ids in the text.
+Treat each change on its own. Never mix facts from one change into another.
 - headline: at most 12 words, about the main point. The title usually names it; a file that happens to come first may not.
 - what_changed: 60 to 110 words, for someone who has not seen it. Cover the whole change, not one file. The diff can be cut short, so do not guess at what is missing.
 - before_and_after: one or two sentences: how it worked before, and how it works now.

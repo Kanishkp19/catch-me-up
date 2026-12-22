@@ -161,3 +161,24 @@ def test_should_rank_the_readers_files_first_and_say_why(repo):
 @pytest.mark.parametrize("title", ["🔖 Release version 0.168.4", "📝 Update release notes", "Remove an old sponsor"])
 def test_should_treat_release_chores_as_minor(title):
     assert _MINOR.search(title)
+
+
+def test_should_set_aside_files_that_came_and_went(repo):
+    repo.commit("start", "a.py")
+    repo.commit("Try quick buy", "quick.py")
+    repo.commit("Add order key", "a.py", "quick.py")
+    (repo.path / "quick.py").unlink()
+    repo.commit("Remove quick buy")
+    changes = read_history(repo.path, START + timedelta(hours=1), None).changes
+    assert {c.title: c.files for c in changes}["Add order key"] == ("a.py",)
+    noise = find_noise(changes)
+    assert {c.title for c in changes if c.sha in noise} == {"Try quick buy", "Remove quick buy"}
+
+
+def test_should_still_explain_the_removal_of_an_older_file(repo):
+    repo.commit("start", "old.py", "a.py")
+    (repo.path / "old.py").unlink()
+    repo.commit("Remove old code")
+    changes = read_history(repo.path, START + timedelta(hours=1), None).changes
+    assert changes[0].files == ("old.py",)
+    assert find_noise(changes) == {}

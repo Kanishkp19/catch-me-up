@@ -7,6 +7,7 @@ from app.changes.history import Change
 from app.ingest.files import STRUCTURED_LANGUAGES
 from app.ingest.paths import noise_reason
 
+UNDONE = "added, then undone"
 _BUMP = re.compile(
     r"^\W*(deps(\([^)]*\))?:|((build|chore)(\([^)]*\))?:\s*)?(bump|upgrade|update dependency|pre-commit\.ci)\b)", re.I
 )
@@ -34,6 +35,8 @@ def is_minor(change: Change) -> bool:
 
 
 def _own_reason(change: Change) -> str | None:
+    if change.undone:
+        return UNDONE
     if not change.files:
         return "no file changed"
     file_reasons = {noise_reason(path) for path in change.files}
@@ -64,7 +67,7 @@ def _reverted_pairs(changes: list[Change]) -> dict[str, str]:
             continue
         for sha in _undone_by(original, changes) if original.sha in reasons else []:
             reasons.pop(sha, None)
-        reasons[original.sha] = reasons[change.sha] = "added, then undone"
+        reasons[original.sha] = reasons[change.sha] = UNDONE
     return reasons
 
 

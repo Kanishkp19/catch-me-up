@@ -56,6 +56,7 @@ class Story(_Strict):
 _CHANGE_SHAPE = """
 Explain every change in the material, using its exact id in the id field. Never mention ids in the text.
 Treat each change on its own. Never mix facts from one change into another.
+Never add a currency, a unit or a fact that the material does not give.
 - headline: at most 12 words, about the main point. The title usually names it; a file that happens to come first may not.
 - what_changed: 60 to 110 words, for someone who has not seen it. Cover the whole change, not one file. The diff can be cut short, so do not guess at what is missing.
 - before_and_after: one or two sentences: how it worked before, and how it works now.
@@ -187,6 +188,8 @@ def _checked_quote(quote: str | None, group: Group) -> str | None:
     """Keep a reason only when the people who made the change really wrote it."""
     if not quote:
         return None
+    for change in group.changes:
+        quote = quote.strip().removeprefix(change.title)
     wanted = _plain(quote)
     if not wanted or any(wanted in _plain(c.title) for c in group.changes):
         return None  # repeating the title is not a reason

@@ -94,3 +94,8 @@ def test_should_offer_central_files_when_nothing_matches():
 def test_should_not_accept_the_title_as_the_reason():
     change = Change("s1", datetime(2026, 12, 1, tzinfo=UTC), "Asha", "Fix `retry` limit (#4)", "", (), 1, 4, frozenset())
     assert _checked_quote("Fix retry limit", Group([change])) is None
+
+
+def test_should_leave_the_title_out_of_the_reason():
+    change = Change("s1", datetime(2026, 12, 1, tzinfo=UTC), "Asha", "Charge once", "People paid twice.", (), 1, None, frozenset())
+    assert _checked_quote("Charge once\nPeople paid twice.", Group([change])) == "People paid twice."

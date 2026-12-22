@@ -1,7 +1,7 @@
 """Reads what landed on the main branch between two dates."""
 import re
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -27,6 +27,7 @@ class Change:
     commit_count: int
     pull_request: int | None
     jira_keys: frozenset[str]
+    undone: bool = False
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,21 @@ def read_history(repo: Path, since: datetime | None, until: datetime | None) -> 
         for record in _read_steps(repo, span)
         if (change := _parse_step(record, counts))
     ]
-    return History(base, end, sum(counts.values()), changes)
+    return History(base, end, sum(counts.values()), _without_temporary_files(repo, base, end, changes))
+
+
+def _without_temporary_files(repo: Path, base: str | None, end: str, changes: list[Change]) -> list[Change]:
+    """Forget files that were created and removed within the period: the reader will never see them."""
+    lasting = _files_at(repo, end) | (_files_at(repo, base) if base else set())
+    cleaned = []
+    for change in changes:
+        files = tuple(path for path in change.files if path in lasting)
+        cleaned.append(replace(change, files=files, undone=bool(change.files) and not files))
+    return cleaned
+
+
+def _files_at(repo: Path, sha: str) -> set[str]:
+    return set(run_git(repo, "-c", "core.quotepath=off", "ls-tree", "-r", "--name-only", sha).splitlines())
 
 
 def _commits_per_step(repo: Path, span: str) -> Counter[str]:
@@ -91,7 +106,7 @@ def _read_steps(repo: Path, span: str) -> list[str]:
     layout = _RECORD + _FIELD.join(["%H", "%cI", "%an", "%s", "%b"]) + _END
     # -m compares each merge with the main branch before it, giving the merge's whole effect.
     output = run_git(
-        repo, "log", "--first-parent", "-m", "--no-renames", "--name-only", f"--format={layout}", span
+        repo, "-c", "core.quotepath=off", "log", "--first-parent", "-m", "--no-renames", "--name-only", f"--format={layout}", span
     )
     return output.split(_RECORD)[1:]
 

@@ -130,6 +130,21 @@ def test_should_group_by_ticket_and_by_same_work(repo):
     ]
 
 
+def test_should_rank_a_typo_below_a_real_change_nearby(repo):
+    repo.commit("change helper", "helper.py")
+    repo.commit("Fix typo", "cart.py")
+    groups = group_changes(read_history(repo.path, None, None).changes)
+    ranked = rank_groups(groups, {"cart.py": ["helper.py"]}, ["cart.py"])
+    assert [g.changes[0].title for g in ranked] == ["change helper", "Fix typo"]
+    assert "looks like minor upkeep" in ranked[1].reasons
+
+
+def test_should_hide_bot_merges(repo):
+    repo.commit("start", "a.py")
+    bot = repo.commit("Merge pull request #4 from me/dependabot/github_actions/x", ".github/workflows/ci.yml")
+    assert find_noise(read_history(repo.path, None, None).changes) == {bot: "routine dependency update"}
+
+
 def test_should_rank_the_readers_files_first_and_say_why(repo):
     repo.commit("rewrite docs", "docs.md")
     repo.commit("change helper", "helper.py")

@@ -11,6 +11,11 @@ _BUMP = re.compile(
     r"^\W*(deps(\([^)]*\))?:|((build|chore)(\([^)]*\))?:\s*)?(bump|upgrade|update dependency|pre-commit\.ci)\b)", re.I
 )
 _FORMATTING = re.compile(r"^(style(\([^)]*\))?:|(run|apply) (black|ruff|prettier|gofmt|isort)\b)", re.I)
+_BOT_MERGE = re.compile(r"^Merge pull request #\d+ from \S+/(dependabot|renovate)/")
+_MINOR = re.compile(
+    r"^(docs?|ci|test|tests|chore)(\([^)]*\))?:|\b(typos?|docstrings?|changelog|lint(ing)?|pyright|mypy|spelling)\b|\bfix ci\b",
+    re.I,
+)
 _REVERTED_SHA = re.compile(r"This reverts commit ([0-9a-f]{7,40})")
 
 
@@ -23,13 +28,19 @@ def find_noise(changes: list[Change]) -> dict[str, str]:
     return reasons
 
 
+def is_minor(change: Change) -> bool:
+    """Say whether the title describes upkeep, such as a typo fix, rather than new behaviour."""
+    return bool(_MINOR.search(change.title))
+
+
 def _own_reason(change: Change) -> str | None:
     if not change.files:
         return "no file changed"
     file_reasons = {noise_reason(path) for path in change.files}
     if None not in file_reasons:
         return "only lockfiles or generated files"
-    if _BUMP.match(change.title) and not any(map(_is_code, change.files)):
+    is_update = _BUMP.match(change.title) or _BOT_MERGE.match(change.title)
+    if is_update and not any(map(_is_code, change.files)):
         return "routine dependency update"
     if _FORMATTING.match(change.title):
         return "formatting only"

@@ -6,6 +6,7 @@ from datetime import timedelta
 from pathlib import PurePosixPath
 
 from app.changes.history import Change
+from app.changes.noise import is_minor
 from app.ingest.paths import is_test
 
 SAME_WORK_WINDOW = timedelta(days=3)
@@ -20,6 +21,7 @@ POINTS_CENTRAL = 3
 POINTS_SENSITIVE = 3
 POINTS_LARGE = 2
 POINTS_TICKET = 1
+MINOR_DIVISOR = 4
 
 _SENSITIVE_WORDS = {"migration", "migrations", "schema", "auth", "security", "api", "routes", "config", "settings"}
 _CONFIG_FILES = {"dockerfile", "package.json", "pyproject.toml", "go.mod", "pom.xml", "requirements.txt", ".env.example"}
@@ -97,6 +99,9 @@ def rank_groups(
         signals = _signals(group, near, users)
         group.score = sum(points for points, _ in signals)
         group.reasons = [reason for _, reason in signals]
+        if all(is_minor(change) for change in group.changes):
+            group.score //= MINOR_DIVISOR
+            group.reasons.append("looks like minor upkeep")
     return sorted(groups, key=lambda g: (g.score, g.changes[-1].date), reverse=True)
 
 

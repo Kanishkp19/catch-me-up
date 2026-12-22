@@ -6,3 +6,4 @@ h2 { margin-top: 2.5rem; font-size: 1.25rem; }
 li { margin: 0.4rem 0; }
 a { color: light-dark(#1868db, #669df1); }
 code { padding: 0.1rem 0.35rem; border-radius: 4px; background: light-dark(#f0f1f2, #303134); overflow-wrap: anywhere; }
+.button { display: inline-block; padding: 0.55rem 1rem; border-radius: 4px; background: #1868db; color: #fff; font-weight: 600; text-decoration: none; }

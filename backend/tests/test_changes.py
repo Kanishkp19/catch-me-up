@@ -7,7 +7,7 @@ import pytest
 
 from app.changes.groups import group_changes, rank_groups
 from app.changes.history import read_history
-from app.changes.noise import find_noise
+from app.changes.noise import _MINOR, find_noise
 
 START = datetime(2026, 12, 1, tzinfo=UTC)
 
@@ -156,3 +156,8 @@ def test_should_rank_the_readers_files_first_and_say_why(repo):
         ("change helper", ["changes code connected to your files"]),
         ("rewrite docs", []),
     ]
+
+
+@pytest.mark.parametrize("title", ["🔖 Release version 0.168.4", "📝 Update release notes", "Remove an old sponsor"])
+def test_should_treat_release_chores_as_minor(title):
+    assert _MINOR.search(title)

@@ -51,6 +51,7 @@ def _bad_input(_request: Request, err: RequestValidationError) -> JSONResponse:
 
 
 @app.get("/health")
+@app.post("/health")  # Jira's timer calls this so the free server does not fall asleep
 def health() -> dict[str, str]:
     return {"status": "ok"}
 

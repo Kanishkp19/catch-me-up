@@ -13,7 +13,7 @@ _BUMP = re.compile(
 _FORMATTING = re.compile(r"^(style(\([^)]*\))?:|(run|apply) (black|ruff|prettier|gofmt|isort)\b)", re.I)
 _BOT_MERGE = re.compile(r"^Merge pull request #\d+ from \S+/(dependabot|renovate)/")
 _MINOR = re.compile(
-    r"^(docs?|ci|test|tests|chore)(\([^)]*\))?:|\b(typos?|docstrings?|changelog|lint(ing)?|pyright|mypy|spelling)\b|\bfix ci\b",
+    r"^(docs?|ci|test|tests|chore)(\([^)]*\))?:|\b(typos?|docstrings?|changelog|lint(ing)?|pyright|mypy|spelling)\b|\bfix ci\b|\b(bump|release (notes|version)|sponsors?|translations?)\b",
     re.I,
 )
 _REVERTED_SHA = re.compile(r"This reverts commit ([0-9a-f]{7,40})")

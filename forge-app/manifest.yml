@@ -71,9 +71,18 @@ modules:
           type: string
           required: false
           description: The last day, written as YYYY-MM-DD. Leave empty for today.
+  scheduledTrigger:
+    # The free server sleeps after 15 quiet minutes, and waking takes about a minute.
+    - key: keep-server-awake
+      endpoint: health
+      interval: fiveMinute
   endpoint:
     - key: backend
       remote: catch-me-up-api
+    - key: health
+      remote: catch-me-up-api
+      route:
+        path: /health
     - key: rovo-teach
       remote: catch-me-up-api
       route:

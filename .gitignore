@@ -13,3 +13,7 @@ next-env.d.ts
 .DS_Store
 research_notes/
 reports/
+submission/*.mp4
+submission/video/assets/*.wav
+submission/video/index.html
+submission/video/.hyperframes/

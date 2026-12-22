@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>Catch Me Up demo</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+body { margin: 0; background: #0b1f45; font-family: Inter, sans-serif; color: #fff; }
+#root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0b1f45; }
+.clip { position: absolute; inset: 0; }
+.window { position: absolute; left: 160px; top: 32px; width: 1600px; height: 900px; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
+.view { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; }
+.shot { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; display: block; }
+.pane { position: absolute; left: 0; overflow: hidden; background: #fff; }
+.pane img { position: absolute; left: 0; top: 0; display: block; }
+.box { position: absolute; box-sizing: border-box; border: 3px solid #f59f0a; border-radius: 8px; display: block; }
+.hand { position: absolute; left: 0; top: 0; width: 34px; height: 34px; fill: #111; stroke: #fff; stroke-width: 1.5; }
+.caption { top: 944px; bottom: 0; display: flex; align-items: center; justify-content: center; }
+.caption p { margin: 0; max-width: 1560px; font-size: 40px; line-height: 1.3; font-weight: 500; text-align: center; text-wrap: balance; color: #fff; }
+.card { position: absolute; left: 160px; top: 32px; width: 1600px; height: 900px; box-sizing: border-box; }
+.talk { display: flex; flex-direction: column; justify-content: center; gap: 28px; }
+.big { font-size: 124px; line-height: 1.08; font-weight: 700; letter-spacing: -.035em; }
+.big em { font-style: normal; color: #ffc857; }
+.small { font-size: 40px; line-height: 1.4; color: #c9d8f5; }
+.log { padding: 40px 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.row { font-size: 34px; line-height: 1.3; padding: 13px 28px; background: #14305f; border-radius: 10px; }
+.row code { font-family: "JetBrains Mono", monospace; color: #9db9ec; margin-right: 32px; }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 72px; align-content: center; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 80px; align-content: center; }
+.node { background: #fff; color: #172b4d; border-radius: 16px; padding: 40px 32px; min-height: 280px; box-sizing: border-box; }
+.node { position: relative; }
+.node + .node::before { content: "→"; position: absolute; left: -58px; top: 105px; font-size: 44px; color: #ffc857; }
+.node b, .stat b { display: block; font-weight: 700; letter-spacing: -.03em; }
+.node b { font-size: 42px; line-height: 1.15; color: #1558bc; }
+.node span { display: block; margin-top: 20px; font-size: 32px; line-height: 1.35; }
+.stat { border-top: 4px solid #ffc857; padding-top: 24px; }
+.stat b { font-size: 108px; line-height: 1.05; }
+.stat span { display: block; margin-top: 14px; font-size: 36px; line-height: 1.35; color: #c9d8f5; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="{{LENGTH}}">
+{{BODY}}
+<audio id="voice" src="assets/narration.wav" data-start="0" data-duration="{{LENGTH}}" data-volume="1"></audio>
+</div>
+<script>
+const PLAN = {{PLAN}};
+const FIT = 1.25, WIDE = 1280, TALL = 720;
+const tl = gsap.timeline({ paused: true });
+
+/** Works out where to put the view so that (x, y) is centred, without showing the edges. */
+function camera(x, y, scale) {
+  const s = scale * FIT;
+  const keep = (v, size) => Math.min(0, Math.max(size * FIT - size * s, v));
+  return { x: keep((WIDE * FIT) / 2 - x * s, WIDE), y: keep((TALL * FIT) / 2 - y * s, TALL), scale: s };
+}
+
+/** Moves the camera and swaps the captures of a window scene. */
+function addWindow(scene) {
+  const view = `#${scene.id}-view`;
+  const [first, ...rest] = scene.cams;
+  tl.set(view, camera(640, 360, 1), 0);
+  if (first[0] <= scene.at + 0.05) tl.set(view, camera(first[1], first[2], first[3] - 0.04), scene.at);
+  [first, ...rest].forEach(([at, x, y, s]) => tl.to(view, { ...camera(x, y, s), duration: 1.1, ease: "power2.inOut" }, at));
+  scene.images.forEach(([at], i) => i && tl.fromTo(`#${scene.id}-i${i}`, { opacity: 0 }, { opacity: 1, duration: 0.25 }, at));
+  const strip = document.getElementById(`${scene.id}-strip`);
+  if (strip) tl.set(strip, { y: -Number(strip.dataset.y) }, 0);
+  scene.scrolls.forEach(([at, duration, y]) => tl.to(strip, { y: -y, duration, ease: "power2.inOut" }, at));
+}
+
+/** Shows the highlight boxes and the pointer. */
+function addPointers(scene) {
+  scene.boxes.forEach(([at, end], i) => {
+    const box = `#${scene.id}-b${i}`;
+    tl.fromTo(box, { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: 0.3, ease: "power2.out" }, at);
+    if (end < scene.end - 0.05) tl.to(box, { opacity: 0, duration: 0.2 }, end);
+  });
+  scene.clicks.forEach(([at, x, y]) => {
+    const hand = `#${scene.id}-hand`;
+    tl.fromTo(hand, { x: x + 150, y: y + 110, opacity: 0 }, { x, y, opacity: 1, duration: 0.7, ease: "power2.out" }, at - 0.75);
+    tl.to(hand, { scale: 0.8, duration: 0.1, repeat: 1, yoyo: true }, at - 0.05);
+    tl.to(hand, { opacity: 0, duration: 0.25 }, at + 0.6);
+  });
+}
+
+PLAN.forEach((scene) => {
+  if (scene.cams.length) addWindow(scene);
+  addPointers(scene);
+  scene.blocks.forEach((at, i) => tl.fromTo(`#${scene.id}-t${i}`, { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, at));
+  if (scene.late) {
+    tl.fromTo("#title-window", { y: 50, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: "power3.out" }, scene.late - 0.8);
+    tl.to("#title-card", { opacity: 0, duration: 0.3 }, scene.late - 1.0);
+  }
+});
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

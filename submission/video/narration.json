@@ -1,0 +1,23 @@
+[
+["problem","You join a new team. Or, you come back from two weeks off. The code has moved on, and nobody has time to explain it."],
+["commits","You could read the list of commits. But it won't tell you what matters. And you would have to dig to find out why."],
+["title","This is Catch Me Up. It lives inside Jira, and explains a codebase in plain words."],
+["away","Say you were away. Paste the project's address, and choose the days you missed."],
+["tone","Then pick a tone. Very simple words, professional, or even like a story."],
+["progress","It reads the project's history, and starts explaining. This is our sample shop, made for this demo."],
+["story","Here is the result. Eleven changes by three people, told as one short story."],
+["aside","Seven are explained. Four are set aside, and it tells you why. Two of them were an experiment that was added, then undone."],
+["change","Open the most important one. You see what changed, and how it worked before."],
+["why","And you see why. Customers pressed Pay again, and were charged twice. That reason comes from the person who wrote the change, and the source is one click away."],
+["noreason","Here, nobody wrote down a reason. So it says so. It does not make one up."],
+["course","Now, say you are brand new. You get a short course instead, built from the real files."],
+["kitchen","It compares the shop to a kitchen. The catalog is the pantry. Payments are the cash register."],
+["quiz","And a quick quiz checks that you understood."],
+["task","Then comes your first task: email the customer when an order is refunded. Catch Me Up is right there, inside the Jira task."],
+["steps","It explains what the task means, which files to open first, and the steps to take."],
+["rovo","Or, just ask. Catch Me Up is also an agent in Rovo, Atlassian's A.I. assistant. It answers with links to the source."],
+["how","Under the hood, a Forge app sends a signed request to our Python service. Plain code counts and sorts every change first. Only then does A.I. write the explanation."],
+["results","So, how well does it work? In this demo, all eleven changes were accounted for, in about twenty seconds. We also tried a large open source project, with more than eight thousand commits. Every one was accounted for. And all eighty two of our automated tests pass."],
+["limits","It is not perfect. A.I. can still get a detail wrong. That is why every explanation links to its source."],
+["close","Catch Me Up, built on Atlassian Forge. Get started sooner. And come back from your holiday without the dread."]
+]

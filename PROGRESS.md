@@ -4,7 +4,7 @@
 - **Tried on:** Flask, Express, FastAPI (8,229 commits), Django (3,997 commits). Every commit was accounted for
 - **Sharing:** on for anyone with the link. The install button is on https://catch-me-up-api.onrender.com/guide, the privacy note on `/privacy`
 - **Demo:** sample repo https://github.com/Kanishkp19/paper-lantern-shop, Jira project SHOP (SHOP-9 is the open task for the panel), leave dates 7 to 20 Dec 2026
-- **Video:** made with an AI voice from real captures, `submission/catch-me-up-demo.mp4` (not in Git); sources in `submission/video`
+- **Video:** animated film with characters, `submission/catch-me-up-film.mp4` (not in Git); sources in `submission/film`, notes in `submission/VIDEO_SCRIPT.md`. The older `catch-me-up-demo.mp4` is a spare
 - **Next step:** the user tries the install link on a new Jira site, uploads the video to YouTube (Public), then submits with `submission/DEVPOST.md`
 - **Known weak spots:** AI details can be wrong, so every explanation links to its source; task guides only help when the task belongs to the chosen repo; GitHub allows few free searches a minute, and without them reasons come from commit messages only
 - **Decisions:** zero cost: Groq free plan (Google's terms bar the free Gemini tier for apps offered in the EEA, UK or Switzerland), Render free, Neon free. Public repos and sample Jira data only

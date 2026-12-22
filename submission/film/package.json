@@ -1,0 +1,16 @@
+{
+  "name": "catch-me-up-film",
+  "private": true,
+  "description": "The animated demo film",
+  "scripts": {
+    "build": "./build.sh"
+  },
+  "dependencies": {
+    "@fontsource/nunito": "^5.3.1",
+    "gsap": "^3.15.1",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

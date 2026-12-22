@@ -21,6 +21,8 @@
 ## Inspiration
 Joining a project is slow. Coming back from leave is almost as bad: the code has moved on, and the people who know why are busy. Commit lists say what changed, but rarely in words a tired human can use. We wanted something that explains it the way a patient colleague would.
 
+It is also a common problem. In [Atlassian's 2025 survey](https://www.atlassian.com/blog/developer/developer-experience-report-2025), half of developers said they lose 10 or more hours a week, and finding information was the top time waster. In [Stack Overflow's 2024 survey](https://survey.stackoverflow.co/2024/professional-developers), 61% spent more than 30 minutes a day searching for answers. In our sample project, the app explained two weeks of changes in 20 seconds, as a text that takes about five minutes to read.
+
 ## What it does
 - **I'm new here:** reads a public GitHub project and turns it into a short course, with lessons, links to the real code, quizzes and a question box.
 - **I was away:** reads every change between two dates. It explains the important ones: what changed, how it worked before, why, and what it means for you. Routine changes are set aside with a reason, and every commit is counted.

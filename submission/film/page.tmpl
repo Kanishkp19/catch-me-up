@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <title>Catch Me Up: the film</title>
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Nunito"; font-weight: 700; src: url("nunito-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Nunito"; font-weight: 800; src: url("nunito-latin-800-normal.woff2") format("woff2"); }
+      body { margin: 0; background: #101224; }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+      canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+      #shots { position: absolute; left: 0; top: 0; width: 2px; height: 2px; overflow: hidden; }
+      #shots img { width: 2px; height: 2px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1920" data-height="1080" data-duration="@LENGTH@">
+      <div id="shots">@IMAGES@</div>
+      <canvas id="film" width="1920" height="1080"></canvas>
+      <canvas id="over" width="1920" height="1080"></canvas>
+      <audio id="sound" src="mix.wav" data-start="0" data-duration="@LENGTH@" data-track-index="1"></audio>
+    </div>
+    <script src="film.js"></script>
+  </body>
+</html>

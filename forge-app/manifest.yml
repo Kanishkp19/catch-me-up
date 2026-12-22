@@ -1,0 +1,31 @@
+modules:
+  jira:globalPage:
+    - key: catch-me-up
+      title: Catch Me Up
+      resource: main
+      resolver:
+        endpoint: backend
+  endpoint:
+    - key: backend
+      remote: catch-me-up-api
+resources:
+  - key: main
+    path: static/app
+remotes:
+  - key: catch-me-up-api
+    # Replaced with the real address once the server is online.
+    baseUrl: https://example.invalid
+    operations:
+      - compute
+      - fetch
+      - storage
+    storage:
+      inScopeEUD: true
+permissions:
+  scopes:
+    - read:jira-work
+app:
+  runtime:
+    name: nodejs24.x
+  # `forge register` replaces this with the real app ID.
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000

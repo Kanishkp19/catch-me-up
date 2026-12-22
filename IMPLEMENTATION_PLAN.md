@@ -249,16 +249,6 @@ Claude Haiku and Opus were considered and dropped because they are paid.
 - Files on the server are temporary, so everything worth keeping goes in the database.
 - Neon's free database holds 1 GB per project, so we store summaries and line numbers, not whole repos.
 
----|---|---|
-| Lessons, briefings, answers, quizzes | Claude Opus 5.6 | $4 / $20 |
-| Thousands of small file summaries | Claude Haiku 5.5 (needs your OK) | $0.10 / $0.50 |
-
-Rough estimates, before the model's thinking tokens:
-- One lesson (40,000 tokens in, 6,000 out): **about $0.28**
-- Summarising a 2,000-file repo (1 million in, 400,000 out): **about $0.30**
-
-| Free AI limit reached during judging | Medium | Saved sample lessons, waiting queue |: reuse saved cards and lessons, cache repeated prompt text, a daily limit per site, and a total spending cap. Claude Opus 5.6 requires 30-day data retention by Anthropic; that is acceptable for public repos, and must be stated in our privacy notes because Jira text is also sent.
-
 ---
 
 ## 8. Data stored
@@ -419,7 +409,7 @@ Check the rules before updating the submitted app during judging (5 January to 3
 | Rovo unavailable on our site or the judges' | Medium | Main app doesn't need it |
 | Too much for one evening | **High** | Fixed cut order and the 9:45 PM stop |
 | AI invents something | Medium | Source checks, "not recorded" rule, quality tests |
-| AI credit runs out during judging | Medium | Spending cap plus saved sample lessons |
+| Free AI limit reached during judging | Medium | Saved sample lessons, waiting queue |
 | Our server is down during judging | Medium | Health alert; must stay online until at least 3 February 2027 |
 | The demo site expires | Low | Lasts 90 days by default, past the end of judging |
 | India not eligible | Low | A third-party guide's exclusion list doesn't include India; confirm on the official rules page |

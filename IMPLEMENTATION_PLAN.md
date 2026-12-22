@@ -63,7 +63,7 @@ flowchart LR
   A --> P[(PostgreSQL: data, search, job queue)]
   W[Job runner, inside the same server] --> P
   W -->|git clone| G[Public GitHub repo]
-  W -->|summaries and lessons| C[Gemini API, free tier]
+  W -->|summaries and lessons| C[Groq API, free plan]
   A -->|read as the user| J[Jira and Confluence]
 ```
 
@@ -89,7 +89,7 @@ flowchart LR
 | Backend | Python 3.12, FastAPI 0.168, Pydantic 2.14, SQLAlchemy 2.1, psycopg 3.3 |
 | Jobs | Procrastinate 3.12 (a job queue that lives in PostgreSQL), run inside the web server because free hosting has no separate worker |
 | Code parsing | tree-sitter 0.27 with `tree-sitter-language-pack` 2.2 |
-| AI | Gemini free tier through Google's `google-genai` Python SDK; Groq as a possible backup |
+| AI | Groq free plan, using its open models |
 | Hosting | Render free web service, Neon free PostgreSQL |
 | Token checks | PyJWT 2.15 |
 
@@ -228,20 +228,15 @@ An ID check proves the source exists, not that it supports the claim. Section 11
 
 ### Free AI, and what it costs us
 
-| Job | Model | Price |
-|---|---|---|
-| Lessons, briefings, answers, quizzes | Gemini, best free model we have access to (candidate: `gemini-helium`) | Free tier |
-| File summaries | A lighter free Gemini model (candidate: `gemini-3.8-flash`) | Free tier |
+**Groq's free plan, not Gemini.** Google's terms (effective 23 March 2026) allow only its paid service in apps offered to users in the EEA, Switzerland or the UK, and judges may be there. Groq's agreement allows use inside customer apps and bars training on inputs. It requires users to be 18 or older. It doesn't say whether the free plan has separate conditions.
 
-Claude Haiku and Opus were considered and dropped because they are paid.
-
-**The limit is now requests, not money.** Google shows each project's free limits only inside AI Studio, so we read the real numbers there before fixing batch sizes. To use few requests we:
-- put many files in one summary request
-- save every summary and lesson, and never pay for the same content twice
-- analyse the demo repos before judging, so judges mostly read saved lessons
+**The limit is requests, not money.** Read the real free limits at console.groq.com/settings/limits. Groq's public table lists 10 requests a minute, 100 a day, 8,000 tokens a minute and 200,000 a day for its main models, but labels those as Developer plan limits. To stay inside them we:
+- put many files in one summary request, and send outlines instead of whole files
+- save every summary and lesson, and never generate the same content twice
+- analyse the demo repos before judging
 - queue work when the limit is reached and say when it will continue
 
-**Privacy:** Google says free-tier content is **used to improve its products**. The free version is therefore for public repos and sample Jira data only, and the app must say so. A real company version needs a paid AI plan.
+**Privacy:** use public repos and sample Jira data only.
 
 ### Free hosting limits
 - 512 MB of memory and a small share of a processor, so repos are read one at a time and file by file.
@@ -419,10 +414,10 @@ Check the rules before updating the submitted app during judging (5 January to 3
 ## 16. What only you can do
 
 1. **Atlassian account:** log in to Forge on your Mac with a token you create. Type it in the terminal, not in chat.
-2. **Gemini key:** create a free one in Google AI Studio, without turning on billing.
+2. **Groq key:** create a free one at console.groq.com.
 3. **Render and Neon accounts:** free plans.
 4. **GitHub:** approve creating the public sample repo.
-5. **Official rules:** read the [rules page](https://codegeist2026.devpost.com/rules) for eligibility and whether external servers are allowed. I couldn't open it.
+5. **Rules to confirm yourself:** you are 18 or older, and the work is your own.
 6. **Video and final submit.**
 
 ---
@@ -439,3 +434,13 @@ Check the rules before updating the submitted app during judging (5 January to 3
 - [Next.js static export](https://nextjs.org/docs/app/guides/static-exports): what works and what doesn't
 - [GitHub API limits](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api): 60 an hour without login
 - [Third-party rules summary](https://reconscribe.com/atlassian-codegeist-2026/): judging dates and exclusions
+
+## 17. What the official rules require (read 22 Dec 2026)
+
+- Built on Forge, new, and in one category. Ours: Apps for Software Teams.
+- An installation link that works in a judge's own site, with every setup step written down.
+- The app must do what the video and text show, and keep working from 5 Jan to 3 Feb 2027.
+- A public YouTube video under five minutes, showing the real app, with no unlicensed music or third-party trademarks. Use our own sample repo in it.
+- Third-party services are allowed if we follow their terms.
+- Five equally weighted criteria: technology, design, impact, originality, presentation. A single hardcoded demo path is marked down.
+- One entry can win one main prize and one bonus prize.

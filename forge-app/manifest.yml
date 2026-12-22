@@ -13,8 +13,7 @@ resources:
     path: static/app
 remotes:
   - key: catch-me-up-api
-    # Replaced with the real address once the server is online.
-    baseUrl: https://example.invalid
+    baseUrl: https://catch-me-up-api.onrender.com
     operations:
       - compute
       - fetch
@@ -27,5 +26,4 @@ permissions:
 app:
   runtime:
     name: nodejs24.x
-  # `forge register` replaces this with the real app ID.
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/f93345e2-8d82-4c0c-9280-3b5a33369ddd

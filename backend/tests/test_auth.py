@@ -69,3 +69,14 @@ def test_should_reject_a_missing_token(client):
 
 def test_health_needs_no_token(client):
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_should_let_rovo_in_with_a_site_but_not_without(client):
+    def rovo(context):
+        claims = {"aud": APP_ID, "iss": FORGE_ISSUER, "exp": time.time() + 60, "context": context}
+        token = jwt.encode(claims, KEY, algorithm="RS256")
+        return client.post("/rovo/teach", json={}, headers={"Authorization": f"Bearer {token}"}).status_code
+
+    assert rovo({"cloudId": "site-1"}) == 200
+    assert rovo({}) == 401
+    assert client.post("/rovo/teach", json={}).status_code == 401

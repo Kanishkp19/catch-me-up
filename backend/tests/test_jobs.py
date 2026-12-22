@@ -5,7 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import jobs
-from app.auth import Caller, get_caller
+from app.auth import Caller, get_caller, get_site_caller
 from app.config import get_settings
 from app.db import create_tables, get_pool
 from app.ingest.git import RepoError
@@ -103,3 +103,12 @@ def test_should_refuse_too_many_requests_in_a_day(kind, asha, monkeypatch):
     jobs.submit(asha, kind, {"a": 6})
     with pytest.raises(jobs.TooManyRequests):
         jobs.submit(asha, kind, {"a": 7})
+
+
+def test_should_tell_rovo_to_come_back_and_explain_bad_input(asha, client):
+    app.dependency_overrides[get_site_caller] = lambda: asha
+    assert client.post("/rovo/teach", json={"payload": {"repoUrl": "nonsense"}}).json()["status"] == "failed"
+    reply = client.post("/rovo/teach", json={"payload": {"repoUrl": f"https://github.com/test/{uuid4()}"}})
+    with get_pool().connection() as connection:
+        connection.execute("DELETE FROM jobs WHERE id IN (SELECT job_id FROM requests WHERE cloud_id = %s)", (asha.cloud_id,))
+    assert reply.json()["status"] == "working"

@@ -32,7 +32,7 @@ def answer_question(job: dict[str, Any], question: str) -> dict[str, Any]:
 def _closest_parts(result: dict[str, Any], question: str) -> list[Any]:
     """Put the lessons or changes that share the most words with the question first."""
     words = {word for word in question.lower().split() if len(word) > 3}
-    parts = result.get("lessons") or [result.get("story"), *result.get("changes", [])]
+    parts = result.get("lessons") or [result.get("story"), *result.get("changes", [result])]
     return sorted(filter(None, parts), key=lambda part: -sum(w in json.dumps(part).lower() for w in words))
 
 

@@ -8,6 +8,7 @@ import type { Job } from '@/lib/types';
 import { AskBox } from './AskBox';
 import { BriefingView } from './BriefingView';
 import { CourseView } from './CourseView';
+import { TaskView } from './TaskView';
 
 const POLL_MS = 3000;
 const MAX_FAILED_POLLS = 20;
@@ -62,7 +63,7 @@ function JobBody({ job }: { job: Job }) {
       <h1>{job.params.repoUrl.replace('https://github.com/', '')}</h1>
       {working && (
         <p className="working" role="status">
-          {job.stage}… You can start reading as soon as something appears.
+          {job.stage}…{job.kind === 'task' ? '' : ' You can start reading as soon as something appears.'}
         </p>
       )}
       {job.status === 'failed' && <p className="error" role="alert">{job.error}</p>}
@@ -70,6 +71,7 @@ function JobBody({ job }: { job: Job }) {
         <CourseView jobId={job.id} course={job.result} done={job.lessons_done} />
       )}
       {job.kind === 'briefing' && job.result && <BriefingView briefing={job.result} />}
+      {job.kind === 'task' && job.result && <TaskView guide={job.result} />}
       {job.status === 'done' && <AskBox jobId={job.id} />}
     </>
   );

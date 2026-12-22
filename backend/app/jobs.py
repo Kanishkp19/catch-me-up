@@ -42,8 +42,9 @@ def submit(caller: Caller, kind: str, params: dict[str, Any]) -> str:
     with get_pool().connection() as connection:
         today = connection.execute(
             """SELECT count(*) AS n FROM requests
-            WHERE cloud_id = %s AND account_id = %s AND created_at > now() - interval '1 day'""",
-            (caller.cloud_id, caller.account_id),
+            WHERE cloud_id = %s AND account_id = %s AND created_at > now() - interval '1 day'
+            AND job_id NOT IN (SELECT id FROM jobs WHERE cache_key = %s)""",
+            (caller.cloud_id, caller.account_id, key),
         ).fetchone()["n"]
         if today >= DAILY_REQUESTS:
             raise TooManyRequests("You have reached today's limit. Please come back tomorrow.")

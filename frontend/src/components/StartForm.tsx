@@ -3,17 +3,10 @@
 import { useState, type FormEvent } from 'react';
 
 import { ApiError, startBriefing, startCourse } from '@/lib/api';
+import { TONES } from '@/lib/tones';
 
 type Mode = 'course' | 'briefing';
 
-const TONES = [
-  ['friendly', 'Friendly colleague'],
-  ['simple', 'Very simple words'],
-  ['professional', 'Professional'],
-  ['story', 'Like a story'],
-  ['funny', 'Light and funny'],
-  ['custom', 'My own…'],
-] as const;
 const DEFAULT_DAYS_AWAY = 14;
 const DAY_MS = 86_400_000;
 
@@ -71,7 +64,7 @@ export function StartForm({ onStarted }: { onStarted: (id: string) => void }) {
       <fieldset>
         <legend>How should I explain it?</legend>
         <div className="chips">
-          {TONES.map(([key, label]) => (
+          {[...TONES, ['custom', 'My own…'] as const].map(([key, label]) => (
             <button key={key} type="button" className="chip" aria-pressed={tone === key} onClick={() => setTone(key)}>
               {label}
             </button>

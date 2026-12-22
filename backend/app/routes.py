@@ -14,6 +14,7 @@ from app.ingest.git import RepoError, parse_repo_url
 from app.teach.questions import answer_question
 
 MAX_FOCUS_PATHS = 10
+MAX_DESCRIPTION_CHARS = 4000
 Text = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 SignedIn = Annotated[Caller, Depends(get_caller)]
 
@@ -61,6 +62,17 @@ class BriefingRequest(CourseRequest):
         return self.model_dump(by_alias=True) | {"since": first.isoformat(), "until": last.isoformat()}
 
 
+class TaskRequest(CourseRequest):
+    issue_key: Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9_]{1,20}-\d{1,9}$")]
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+    description: Annotated[str, StringConstraints(strip_whitespace=True)] = ""
+
+    @field_validator("description")
+    @classmethod
+    def _shorten(cls, value: str) -> str:
+        return value[:MAX_DESCRIPTION_CHARS]
+
+
 class QuestionRequest(_Request):
     question: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=500)]
 
@@ -73,6 +85,11 @@ def start_course(caller: SignedIn, body: CourseRequest) -> dict[str, str]:
 @router.post("/briefings", status_code=status.HTTP_202_ACCEPTED)
 def start_briefing(caller: SignedIn, body: BriefingRequest) -> dict[str, str]:
     return {"id": jobs.submit(caller, "briefing", body.job_params())}
+
+
+@router.post("/tasks", status_code=status.HTTP_202_ACCEPTED)
+def start_task(caller: SignedIn, body: TaskRequest) -> dict[str, str]:
+    return {"id": jobs.submit(caller, "task", body.model_dump(by_alias=True))}
 
 
 @router.get("/jobs")

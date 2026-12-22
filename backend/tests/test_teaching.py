@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from app.ai.client import _real_line_breaks
+from app.ai.client import _tidy
 from app.ai.voice import TONES, teacher
 from app.changes.briefing import Explanations, _checked_quote
 from app.changes.groups import Group
@@ -13,6 +13,7 @@ from app.ingest.git import RepoName
 from app.ingest.project import Project
 from app.teach.areas import Area, find_areas
 from app.teach.course import Lesson, _finish_lesson
+from app.teach.task import TaskGuide, likely_files
 
 
 def project(imports):
@@ -66,12 +67,22 @@ def test_should_use_a_known_tone_or_the_readers_own_words():
 
 
 def test_should_repair_escaped_line_breaks():
-    assert _real_line_breaks({"a": ["one\\ntwo"]}) == {"a": ["one\ntwo"]}
+    assert _tidy({"a": ["`one`\\ntwo"]}) == {"a": ["one\ntwo"]}
 
 
-@pytest.mark.parametrize("model", [Lesson, Explanations])
+@pytest.mark.parametrize("model", [Lesson, Explanations, TaskGuide])
 def test_should_make_every_ai_field_required(model):
     schema = model.model_json_schema()
     for part in [schema, *schema["$defs"].values()]:
         assert part["additionalProperties"] is False
         assert set(part["required"]) == set(part["properties"])
+
+
+def test_should_find_the_files_a_task_is_about():
+    shop = project({"shop/cart.py": [], "shop/login.py": [], "tests/test_cart.py": []})
+    assert likely_files(shop, "Carts lose their items")[0] == "shop/cart.py"
+
+
+def test_should_offer_central_files_when_nothing_matches():
+    shop = project({"shop/a.py": ["shop/b.py"], "shop/b.py": []})
+    assert likely_files(shop, "zzzz") == ["shop/b.py"]

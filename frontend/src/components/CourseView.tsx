@@ -39,7 +39,7 @@ export function CourseView({ jobId, course, done: savedDone }: Props) {
   return (
     <>
       <p className="muted">
-        Read {course.coverage.filesRead} files and {course.coverage.functionsAndClasses} functions and classes. Every one of the
+        Read {course.coverage.filesRead} files and {course.coverage.functionsAndClasses} functions and classes. Every one of the{' '}
         {course.coverage.filesInLessons} main code files belongs to a lesson.
       </p>
       <progress max={total} value={done.length} aria-label="Lessons finished" />

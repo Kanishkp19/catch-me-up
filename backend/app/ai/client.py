@@ -70,7 +70,7 @@ def _ask_models(system: str, prompt: str, answer_type: type[Answer], patient: bo
                     continue
                 response.raise_for_status()
                 content = response.json()["choices"][0]["message"]["content"]
-                return answer_type.model_validate(_real_line_breaks(json.loads(content)))
+                return answer_type.model_validate(_tidy(json.loads(content)))
             except (httpx2.HTTPError, ValidationError, KeyError, ValueError) as err:
                 logger.warning("%s failed: %s", model, type(err).__name__)
                 waits.append(DEFAULT_WAIT_SECONDS)
@@ -81,14 +81,14 @@ def _ask_models(system: str, prompt: str, answer_type: type[Answer], patient: bo
     raise AiBusy("The free AI allowance is used up for now. Please try again later.")
 
 
-def _real_line_breaks(value: object) -> object:
-    """Models sometimes write the two characters \\n where they mean a new line."""
+def _tidy(value: object) -> object:
+    """Fix line breaks written as two characters, and drop Markdown code marks."""
     if isinstance(value, str):
-        return value.replace("\\n", "\n")
+        return value.replace("\\n", "\n").replace("`", "")
     if isinstance(value, list):
-        return [_real_line_breaks(item) for item in value]
+        return [_tidy(item) for item in value]
     if isinstance(value, dict):
-        return {key: _real_line_breaks(item) for key, item in value.items()}
+        return {key: _tidy(item) for key, item in value.items()}
     return value
 
 

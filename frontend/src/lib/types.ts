@@ -57,22 +57,40 @@ export interface Briefing {
   othersNotShown: number;
 }
 
+export interface JiraTask {
+  issueKey: string;
+  title: string;
+  description: string;
+}
+
+export interface TaskGuide {
+  issueKey: string;
+  in_simple_words: string;
+  background: string;
+  start_here: { path: string; why: string; url: string }[];
+  steps: string[];
+  be_careful: string;
+  ask_your_team: string[];
+  earlier: { title: string; author: string; url: string }[];
+}
+
 interface JobBase {
   id: string;
   status: 'queued' | 'running' | 'done' | 'failed';
   stage: string;
   error: string | null;
   lessons_done: number[];
-  params: { repoUrl: string; tone: string; since?: string; until?: string };
+  params: { repoUrl: string; tone: string; since?: string; until?: string; issueKey?: string };
 }
 
 export type Job =
   | (JobBase & { kind: 'course'; result: Course | null })
-  | (JobBase & { kind: 'briefing'; result: Briefing | null });
+  | (JobBase & { kind: 'briefing'; result: Briefing | null })
+  | (JobBase & { kind: 'task'; result: TaskGuide | null });
 
 export interface JobSummary {
   id: string;
-  kind: 'course' | 'briefing';
+  kind: Job['kind'];
   status: Job['status'];
   params: JobBase['params'];
 }

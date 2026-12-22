@@ -1,4 +1,4 @@
-import type { BriefingInput, Job, JobSummary } from './types';
+import type { BriefingInput, JiraTask, Job, JobSummary } from './types';
 
 const HTTP_OK_MIN = 200;
 const HTTP_OK_MAX = 299;
@@ -66,6 +66,11 @@ export async function startCourse(repoUrl: string, tone: string): Promise<string
 /** Starts a catch-up. @returns The job ID. @throws ApiError when the input is not valid. */
 export async function startBriefing(input: BriefingInput): Promise<string> {
   return (await call<{ id: string }>('/briefings', 'POST', input)).id;
+}
+
+/** Starts a guide to a Jira task. @returns The job ID. @throws ApiError when the input is not valid. */
+export async function startTask(input: JiraTask & { repoUrl: string; tone: string }): Promise<string> {
+  return (await call<{ id: string }>('/tasks', 'POST', input)).id;
 }
 
 /** Loads one job. @returns The job so far. @throws When it cannot be loaded. */

@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { JobView } from '@/components/JobView';
 import { StartForm } from '@/components/StartForm';
+import { TaskPanel } from '@/components/TaskPanel';
 import { listJobs, wakeServer } from '@/lib/api';
+import { openTaskKey } from '@/lib/jira';
 import type { JobSummary } from '@/lib/types';
 
 type Connection = 'checking' | 'waking' | 'ready' | 'failed';
@@ -20,15 +22,16 @@ export default function Home() {
   const [recent, setRecent] = useState<JobSummary[]>([]);
   const [openJob, setOpenJob] = useState<string | null>(null);
 
-  const refresh = useCallback(() => {
-    listJobs().then(setRecent).catch(() => setRecent([]));
-  }, []);
+  const [taskKey, setTaskKey] = useState<string | null>(null);
+
+  const refresh = useCallback(() => listJobs().then(setRecent).catch(() => setRecent([])), []);
 
   useEffect(() => {
     wakeServer(() => setConnection('waking'))
-      .then(() => {
+      .then(async () => {
+        const [key] = await Promise.all([openTaskKey(), refresh()]);
+        setTaskKey(key);
         setConnection('ready');
-        refresh();
       })
       .catch(() => setConnection('failed'));
   }, [refresh]);
@@ -40,9 +43,16 @@ export default function Home() {
           id={openJob}
           onBack={() => {
             setOpenJob(null);
-            refresh();
+            void refresh();
           }}
         />
+      </main>
+    );
+  }
+  if (taskKey) {
+    return (
+      <main className="panel">
+        <TaskPanel issueKey={taskKey} recent={recent} onStarted={setOpenJob} />
       </main>
     );
   }
@@ -77,7 +87,7 @@ function Recent({ jobs, onOpen }: { jobs: JobSummary[]; onOpen: (id: string) => 
             <button onClick={() => onOpen(job.id)}>
               <strong>{job.params.repoUrl.replace('https://github.com/', '')}</strong>
               <span>
-                {job.kind === 'course' ? 'Course' : 'Catch-up'}
+                {job.kind === 'task' ? `Task ${job.params.issueKey}` : job.kind === 'course' ? 'Course' : 'Catch-up'}
                 {job.status === 'failed' ? ', did not finish' : job.status === 'done' ? '' : ', in progress'}
               </span>
             </button>

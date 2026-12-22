@@ -1,30 +1,89 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
-import { getMe } from '@/lib/api';
+import { JobView } from '@/components/JobView';
+import { StartForm } from '@/components/StartForm';
+import { listJobs, wakeServer } from '@/lib/api';
+import type { JobSummary } from '@/lib/types';
 
-type Connection = 'checking' | 'connected' | 'failed';
+type Connection = 'checking' | 'waking' | 'ready' | 'failed';
 
-const MESSAGES: Record<Connection, string> = {
-  checking: 'Connecting to the teaching server…',
-  connected: 'Connected. Your Jira sign-in was verified by the server.',
-  failed: 'Could not reach the teaching server. It may be waking up, so try again in a minute.',
+const MESSAGES: Record<Exclude<Connection, 'ready'>, string> = {
+  checking: 'Connecting to your teacher…',
+  waking: 'Your teacher is waking up. This can take about a minute.',
+  failed: 'Could not reach the teaching server. Please reload this page in a few minutes.',
 };
 
 export default function Home() {
   const [connection, setConnection] = useState<Connection>('checking');
+  const [recent, setRecent] = useState<JobSummary[]>([]);
+  const [openJob, setOpenJob] = useState<string | null>(null);
 
-  useEffect(() => {
-    getMe()
-      .then(() => setConnection('connected'))
-      .catch(() => setConnection('failed'));
+  const refresh = useCallback(() => {
+    listJobs().then(setRecent).catch(() => setRecent([]));
   }, []);
 
+  useEffect(() => {
+    wakeServer(() => setConnection('waking'))
+      .then(() => {
+        setConnection('ready');
+        refresh();
+      })
+      .catch(() => setConnection('failed'));
+  }, [refresh]);
+
+  if (openJob) {
+    return (
+      <main>
+        <JobView
+          id={openJob}
+          onBack={() => {
+            setOpenJob(null);
+            refresh();
+          }}
+        />
+      </main>
+    );
+  }
   return (
     <main>
       <h1>Catch Me Up</h1>
-      <p role="status">{MESSAGES[connection]}</p>
+      <p className="lead">Understand any public codebase, or everything you missed, explained the way you like.</p>
+      {connection === 'ready' ? (
+        <>
+          <StartForm onStarted={setOpenJob} />
+          <Recent jobs={recent} onOpen={setOpenJob} />
+          <p className="muted">
+            Code and commit messages from the project you choose are sent to an AI service, Groq, to write the
+            explanations. AI can make mistakes, so every explanation links to its source.
+          </p>
+        </>
+      ) : (
+        <p className="card" role="status">{MESSAGES[connection]}</p>
+      )}
     </main>
+  );
+}
+
+function Recent({ jobs, onOpen }: { jobs: JobSummary[]; onOpen: (id: string) => void }) {
+  if (jobs.length === 0) return null;
+  return (
+    <section>
+      <h2>Continue where you left off</h2>
+      <ul className="recent">
+        {jobs.map((job) => (
+          <li key={job.id}>
+            <button onClick={() => onOpen(job.id)}>
+              <strong>{job.params.repoUrl.replace('https://github.com/', '')}</strong>
+              <span>
+                {job.kind === 'course' ? 'Course' : 'Catch-up'}
+                {job.status === 'failed' ? ', did not finish' : job.status === 'done' ? '' : ', in progress'}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

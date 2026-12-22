@@ -1,0 +1,17 @@
+# Render reads this file to create the free server. Secret values are typed into Render, never saved here.
+services:
+  - type: web
+    name: catch-me-up-api
+    runtime: docker
+    plan: free
+    # The database is in London, and Frankfurt is Render's nearest region.
+    region: frankfurt
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      - key: FORGE_APP_ID
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false

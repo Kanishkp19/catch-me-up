@@ -2,7 +2,7 @@
 
 **Project name:** Catch Me Up
 
-**Tagline:** Learn a codebase you just joined, and understand what changed while you were away. Inside Jira.
+**Tagline:** Back from leave or new to the team? Catch Me Up explains a codebase inside Jira: what changed, why, and what it means for you, in the tone you choose, with links to the source.
 
 **Category:** Apps for Software Teams
 
@@ -13,6 +13,8 @@
 **Setup guide:** https://catch-me-up-api.onrender.com/guide
 
 **Sample project:** https://github.com/Kanishkp19/paper-lantern-shop
+
+**Pictures:** `submission/gallery` (start with `1-cover.jpg`)
 
 **Video:** (paste your YouTube link)
 
@@ -43,7 +45,7 @@ Forge calls a Python (FastAPI) service, which checks Forge's signed token on eve
 - **Quizzes.** We found the AI sometimes marked the wrong option as correct by miscounting. It now writes out the right answer, and our code places it.
 
 ## Accomplishments that we're proud of
-It says "I could not find a reason" when there isn't one, and it notices when an experiment was added and removed while you were away.
+When nobody wrote down a reason, the app says that plainly instead of guessing. It also notices when an experiment was added and removed while you were away.
 
 ## What we learned
 AI is most useful when ordinary code does the parts that must be exact. The hard part was not writing text, but deciding what a person really needs to read.
@@ -52,7 +54,7 @@ AI is most useful when ordinary code does the parts that must be exact. The hard
 Private repositories, reading the linked Jira tasks for more context, and a team view for whole departments of new joiners.
 
 ## Built with
-atlassian-forge, jira, rovo, next.js, react, typescript, python, fastapi, postgresql, groq, tree-sitter
+atlassian-forge, jira, rovo, next.js, react, typescript, python, fastapi, postgresql, neon, render, groq, tree-sitter, three.js
 
 ---
 

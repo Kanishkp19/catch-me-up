@@ -205,6 +205,10 @@ Tests that need a database are skipped when `DATABASE_URL` is empty.
 - Reading linked Jira tasks for more context
 - A team view for whole departments of new joiners
 
+## Licence
+
+[MIT](LICENSE). You can use, change and share the code if you keep the copyright notice.
+
 ---
 
 <div align="center">

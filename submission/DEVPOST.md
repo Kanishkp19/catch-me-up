@@ -16,7 +16,7 @@
 
 **Pictures:** `submission/gallery` (start with `1-cover.jpg`)
 
-**Video:** (paste your YouTube link)
+**Video:** https://youtu.be/oV9Wk_rxzyc
 
 ---
 
